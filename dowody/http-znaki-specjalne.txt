@@ -1,0 +1,52 @@
+HTTP/1.1 200 OK
+Server: TwistedWeb/26.10.0
+Date: Tue, 17 Nov 2026 14:02:54 GMT
+Content-Type: text/html; charset=utf-8
+Connection: keep-alive
+x-amzn-requestid: 6c93e8bf-c74e-475c-9008-5e17f0ef6ed2
+x-amzn-trace-id: 7762f1ec-7d36-419e-b6b3-ff6410d1bd23
+Content-Length: 866
+x-localstack: 2026.10.7
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Raport koszyków</title>
+  <style>
+body {
+  margin: 0;
+  padding: 60px 20px;
+  font-family: Arial, sans-serif;
+  background: #dbeafe;
+  color: #172554;
+}
+main {
+  max-width: 700px;
+  margin: auto;
+  padding: 32px;
+  background: white;
+  border-top: 8px solid #2563eb;
+  border-radius: 16px;
+}
+h1 { color: #1d4ed8; }
+li { margin: 12px 0; }
+
+</style>
+</head>
+<body>
+  <main>
+    <h1>Raport dla &lt;b&gt;Ola&lt;/b&gt;</h1>
+    <p>Zestawienie przykładowych koszyków zakupowych.</p>
+    <p>To pierwsza wersja szablonu dla Lambdy.</p>
+    <ul>
+      <li>Ola: 3 produkty</li>
+      <li>Jan: 5 produktów</li>
+    </ul>
+  <p>Dodano nowe zdanie w szablonie S3 bez ponownego wdrazania funkcji.</p></main>
+</body>
+</html>
+
+
+

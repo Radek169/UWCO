@@ -1,0 +1,491 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261117151656
+Username: LYOGA\manak
+RunAs User: LYOGA\manak
+Configuration Name: 
+Machine: LYOGA (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 26456
+PSVersion: 5.1.26100.9711
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9711
+BuildVersion: 10.0.26100.9711
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is .\dowody\polecenia.txt
+PS C:\Users\manak\uwb-lab2> docker compose ps
+
+PS C:\Users\manak\uwb-lab2> docker compose exec localstack awslocal s3 ls
+
+PS C:\Users\manak\uwb-lab2> @'
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Raport koszyków</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Raport koszyków</h1>
+    <p>Zestawienie przykładowych koszyków zakupowych.</p>
+    <p>To pierwsza wersja raportu.</p>
+    <ul>
+      <li>Ola: 3 produkty</li>
+      <li>Jan: 5 produktów</li>
+    </ul>
+  </main>
+</body>
+</html>
+'@ | Set-Content -Encoding utf8 .\www\index.html
+PS C:\Users\manak\uwb-lab2> @'
+body {
+  margin: 0;
+  padding: 60px 20px;
+  font-family: Arial, sans-serif;
+  background: #dbeafe;
+  color: #172554;
+}
+main {
+  max-width: 700px;
+  margin: auto;
+  padding: 32px;
+  background: white;
+  border-top: 8px solid #2563eb;
+  border-radius: 16px;
+}
+h1 { color: #1d4ed8; }
+li { margin: 12px 0; }
+'@ | Set-Content -Encoding utf8 .\www\style.css
+PS C:\Users\manak\uwb-lab2> docker compose exec localstack awslocal s3 mb s3://raport-koszykow
+
+PS C:\Users\manak\uwb-lab2> docker compose exec localstack awslocal s3 website s3://raport-koszykow --index-document index.html
+
+PS C:\Users\manak\uwb-lab2> @'
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": "*",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::raport-koszykow/*"
+    }
+  ]
+}
+'@ | Set-Content -Encoding ascii .\bucket-policy.json
+PS C:\Users\manak\uwb-lab2> docker compose cp .\bucket-policy.json localstack:/tmp/bucket-policy.json
+
+PS C:\Users\manak\uwb-lab2> docker compose cp .\www localstack:/tmp/lab2-www
+
+PS C:\Users\manak\uwb-lab2> docker compose exec localstack awslocal s3api put-public-access-block --bucket raport-koszykow --public-access-block-configuration "BlockPublicAcls=false,IgnorePublicAcls=false,BlockPublicPolicy=false,RestrictPublicBuckets=false"
+
+PS C:\Users\manak\uwb-lab2> docker compose exec localstack awslocal s3api put-bucket-policy --bucket raport-koszykow --policy file:///tmp/bucket-policy.json
+
+PS C:\Users\manak\uwb-lab2> docker compose exec localstack awslocal s3 cp /tmp/lab2-www/index.html s3://raport-koszykow/index.html --content-type "text/html; charset=utf-8"
+
+PS C:\Users\manak\uwb-lab2> docker compose exec localstack awslocal s3 cp /tmp/lab2-www/style.css s3://raport-koszykow/style.css --content-type "text/css; charset=utf-8"
+
+PS C:\Users\manak\uwb-lab2> $html = Get-Content .\www\index.html -Raw -Encoding utf8
+PS C:\Users\manak\uwb-lab2> $html = $html.Replace("To pierwsza wersja raportu.", "Raport zostal zaktualizowany po publikacji w S3.")
+PS C:\Users\manak\uwb-lab2> $html | Set-Content -Encoding utf8 .\www\index.html
+PS C:\Users\manak\uwb-lab2> docker compose cp .\www\index.html localstack:/tmp/lab2-www/index.html
+
+PS C:\Users\manak\uwb-lab2> docker compose exec localstack awslocal s3 cp /tmp/lab2-www/index.html s3://raport-koszykow/index.html --content-type "text/html; charset=utf-8"
+
+PS C:\Users\manak\uwb-lab2> $template = Get-Content .\www\index.html -Raw -Encoding utf8
+PS C:\Users\manak\uwb-lab2> $css = Get-Content .\www\style.css -Raw -Encoding utf8
+PS C:\Users\manak\uwb-lab2> $template = $template.Replace('<link rel="stylesheet" href="style.css">', "<style>`n$css`n</style>")
+PS C:\Users\manak\uwb-lab2> $template = $template.Replace('<h1>Raport koszyków</h1>', '<h1>Raport dla {{IMIE}}</h1>')
+PS C:\Users\manak\uwb-lab2> $template = $template.Replace('Raport zostal zaktualizowany po publikacji w S3.', 'To pierwsza wersja szablonu dla Lambdy.')
+PS C:\Users\manak\uwb-lab2> $template | Set-Content -Encoding utf8 .\template.html
+PS C:\Users\manak\uwb-lab2> docker compose exec localstack awslocal s3 mb s3://raport-szablony
+
+PS C:\Users\manak\uwb-lab2> docker compose cp .\template.html localstack:/tmp/template.html
+
+PS C:\Users\manak\uwb-lab2> docker compose exec localstack awslocal s3 cp /tmp/template.html s3://raport-szablony/template.html --content-type "text/html; charset=utf-8"
+
+PS C:\Users\manak\uwb-lab2> docker compose exec localstack awslocal s3 ls s3://raport-szablony/
+
+PS C:\Users\manak\uwb-lab2> Select-String -Path .\template.html -Pattern '{{IMIE}}'
+
+template.html:30:    <h1>Raport dla {{IMIE}}</h1>
+
+
+PS C:\Users\manak\uwb-lab2> @'
+import html
+
+import boto3
+from botocore.config import Config
+
+s3 = boto3.client(
+    "s3",
+    endpoint_url="http://s3.localhost.localstack.cloud:4566",
+    region_name="us-east-1",
+    config=Config(s3={"addressing_style": "path"}),
+)
+
+
+def handler(event, context):
+    params = event.get("queryStringParameters") or {}
+    imie = params.get("imie") or ""
+
+    if not imie.strip():
+        return {
+            "statusCode": 400,
+            "headers": {
+                "Content-Type": "text/plain; charset=utf-8"
+            },
+            "body": "Podaj imie w adresie, np. ?imie=Ola",
+        }
+
+    response = s3.get_object(
+        Bucket="raport-szablony",
+        Key="template.html",
+    )
+    template = response["Body"].read().decode("utf-8-sig")
+    page = template.replace("{{IMIE}}", html.escape(imie))
+
+    return {
+        "statusCode": 200,
+        "headers": {
+            "Content-Type": "text/html; charset=utf-8"
+        },
+        "body": page,
+    }
+'@ | Set-Content -Encoding utf8 .\lambda\lambda_function.py
+PS C:\Users\manak\uwb-lab2> Compress-Archive -Path .\lambda\lambda_function.py -DestinationPath .\lambda.zip -Force
+PS C:\Users\manak\uwb-lab2> docker compose cp .\lambda.zip localstack:/tmp/lambda.zip
+
+PS C:\Users\manak\uwb-lab2> docker compose exec localstack awslocal lambda create-function --function-name raport-koszykow --runtime python3.12 --handler lambda_function.handler --role arn:aws:iam::000000000000:role/lambda-role --zip-file fileb:///tmp/lambda.zip --timeout 30
+
+PS C:\Users\manak\uwb-lab2> docker compose exec localstack awslocal lambda wait function-active-v2 --function-name raport-koszykow
+
+PS C:\Users\manak\uwb-lab2> docker compose exec localstack awslocal lambda get-function-configuration --function-name raport-koszykow --query "State" --output text
+
+PS C:\Users\manak\uwb-lab2> docker compose exec localstack awslocal lambda create-function-url-config --function-name raport-koszykow --auth-type NONE
+
+PS C:\Users\manak\uwb-lab2> docker compose exec localstack awslocal lambda add-permission --function-name raport-koszykow --statement-id FunctionURLAllowPublicAccess --action lambda:InvokeFunctionUrl --principal "*" --function-url-auth-type NONE
+
+PS C:\Users\manak\uwb-lab2> docker compose exec localstack awslocal lambda add-permission --function-name raport-koszykow --statement-id FunctionURLAllowInvoke --action lambda:InvokeFunction --principal "*" --invoked-via-function-url
+
+PS C:\Users\manak\uwb-lab2> docker compose exec localstack awslocal lambda get-function-url-config --function-name raport-koszykow --query FunctionUrl --output text
+
+PS C:\Users\manak\uwb-lab2> $template = Get-Content .\template.html -Raw -Encoding utf8
+PS C:\Users\manak\uwb-lab2> $template = $template.Replace('</main>', '<p>Dodano nowe zdanie w szablonie S3 bez ponownego wdrazania funkcji.</p></main>')
+PS C:\Users\manak\uwb-lab2> $template | Set-Content -Encoding utf8 .\template.html
+PS C:\Users\manak\uwb-lab2> docker compose cp .\template.html localstack:/tmp/template.html
+
+PS C:\Users\manak\uwb-lab2> docker compose exec localstack awslocal s3 cp /tmp/template.html s3://raport-szablony/template.html --content-type "text/html; charset=utf-8"
+
+PS C:\Users\manak\uwb-lab2> docker compose exec localstack awslocal s3 cp s3://raport-szablony/template.html - | Tee-Object -FilePath .\dowody\szablon-z-s3.txt
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Raport koszyków</title>
+  <style>
+body {
+  margin: 0;
+  padding: 60px 20px;
+  font-family: Arial, sans-serif;
+  background: #dbeafe;
+  color: #172554;
+}
+main {
+  max-width: 700px;
+  margin: auto;
+  padding: 32px;
+  background: white;
+  border-top: 8px solid #2563eb;
+  border-radius: 16px;
+}
+h1 { color: #1d4ed8; }
+li { margin: 12px 0; }
+
+</style>
+</head>
+<body>
+  <main>
+    <h1>Raport dla {{IMIE}}</h1>
+    <p>Zestawienie przykładowych koszyków zakupowych.</p>
+    <p>To pierwsza wersja szablonu dla Lambdy.</p>
+    <ul>
+      <li>Ola: 3 produkty</li>
+      <li>Jan: 5 produktów</li>
+    </ul>
+  <p>Dodano nowe zdanie w szablonie S3 bez ponownego wdrazania funkcji.</p></main>
+</body>
+</html>
+
+
+
+PS C:\Users\manak\uwb-lab2> $url = (Read-Host "Wklej adres funkcji bez parametrow").Trim()
+PS C:\Users\manak\uwb-lab2> curl.exe -sS -i "$url" | Tee-Object -FilePath .\dowody\http-400-brak.txt
+PS C:\Users\manak\uwb-lab2> curl.exe -sS -i "${url}?imie=" | Tee-Object -FilePath .\dowody\http-400-puste.txt
+PS C:\Users\manak\uwb-lab2> curl.exe -sS -i "${url}?imie=%3Cb%3EOla%3C%2Fb%3E" | Tee-Object -FilePath .\dowody\http-znaki-specjalne.txt
+PS C:\Users\manak\uwb-lab2> $wynik = docker compose exec -T localstack awslocal lambda get-function-url-config --function-name raport-koszykow --query FunctionUrl --output text
+PS C:\Users\manak\uwb-lab2> $url = ($wynik | Where-Object { $_.Trim() -match '^https?://' } | Select-Object -Last 1).Trim()
+PS C:\Users\manak\uwb-lab2> Write-Host "Adres funkcji: $url"
+Adres funkcji: http://a3wmx8yoflmzp1m65nmrvwilaglsff5b.lambda-url.us-east-1.localhost.localstack.cloud:4566/
+PS C:\Users\manak\uwb-lab2> curl.exe -sS -i "${url}?imie=Ola" | Tee-Object -FilePath .\dowody\http-200.txt
+HTTP/1.1 200 OK
+Server: TwistedWeb/26.10.0
+Date: Tue, 17 Nov 2026 13:46:34 GMT
+Content-Type: text/html; charset=utf-8
+Connection: keep-alive
+x-amzn-requestid: 00bb497e-e57b-4cde-9dbc-57ecb67e7b5e
+x-amzn-trace-id: 686ab84a-3835-49c5-9d78-5c1879f44ec1
+Content-Length: 847
+x-localstack: 2026.10.7
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Raport koszyk├│w</title>
+  <style>
+body {
+  margin: 0;
+  padding: 60px 20px;
+  font-family: Arial, sans-serif;
+  background: #dbeafe;
+  color: #172554;
+}
+main {
+  max-width: 700px;
+  margin: auto;
+  padding: 32px;
+  background: white;
+  border-top: 8px solid #2563eb;
+  border-radius: 16px;
+}
+h1 { color: #1d4ed8; }
+li { margin: 12px 0; }
+
+</style>
+</head>
+<body>
+  <main>
+    <h1>Raport dla Ola</h1>
+    <p>Zestawienie przyk┼Вadowych koszyk├│w zakupowych.</p>
+    <p>To pierwsza wersja szablonu dla Lambdy.</p>
+    <ul>
+      <li>Ola: 3 produkty</li>
+      <li>Jan: 5 produkt├│w</li>
+    </ul>
+  <p>Dodano nowe zdanie w szablonie S3 bez ponownego wdrazania funkcji.</p></main>
+</body>
+</html>
+
+
+
+PS C:\Users\manak\uwb-lab2> curl.exe -sS -i "$url" | Tee-Object -FilePath .\dowody\http-400-brak.txt
+HTTP/1.1 400 BAD REQUEST
+Server: TwistedWeb/26.10.0
+Date: Tue, 17 Nov 2026 13:46:45 GMT
+Content-Type: text/plain; charset=utf-8
+Connection: keep-alive
+x-amzn-requestid: 97eb47e2-0242-4268-92ec-07743401bf6a
+x-amzn-trace-id: 14f67987-fa7d-4174-a9dc-9e1bb75fe98d
+Content-Length: 35
+x-localstack: 2026.10.7
+
+Podaj imie w adresie, np. ?imie=Ola
+PS C:\Users\manak\uwb-lab2> curl.exe -sS -i "${url}?imie=" | Tee-Object -FilePath .\dowody\http-400-puste.txt
+HTTP/1.1 400 BAD REQUEST
+Server: TwistedWeb/26.10.0
+Date: Tue, 17 Nov 2026 13:46:49 GMT
+Content-Type: text/plain; charset=utf-8
+Connection: keep-alive
+x-amzn-requestid: 80eafb55-a329-4ca5-a734-974ebbb685df
+x-amzn-trace-id: b1a481bb-cd77-4b0b-ad84-97ae9efa49d0
+Content-Length: 35
+x-localstack: 2026.10.7
+
+Podaj imie w adresie, np. ?imie=Ola
+PS C:\Users\manak\uwb-lab2> curl.exe -sS -i "${url}?imie=%3Cb%3EOla%3C%2Fb%3E" | Tee-Object -FilePath .\dowody\http-znaki-specjalne.txt
+HTTP/1.1 200 OK
+Server: TwistedWeb/26.10.0
+Date: Tue, 17 Nov 2026 13:46:54 GMT
+Content-Type: text/html; charset=utf-8
+Connection: keep-alive
+x-amzn-requestid: db1005af-d5c0-4242-b4e0-b5fa7b62473d
+x-amzn-trace-id: 870456fa-4b44-4e4f-8b8f-9f18ac987551
+Content-Length: 866
+x-localstack: 2026.10.7
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Raport koszyk├│w</title>
+  <style>
+body {
+  margin: 0;
+  padding: 60px 20px;
+  font-family: Arial, sans-serif;
+  background: #dbeafe;
+  color: #172554;
+}
+main {
+  max-width: 700px;
+  margin: auto;
+  padding: 32px;
+  background: white;
+  border-top: 8px solid #2563eb;
+  border-radius: 16px;
+}
+h1 { color: #1d4ed8; }
+li { margin: 12px 0; }
+
+</style>
+</head>
+<body>
+  <main>
+    <h1>Raport dla &lt;b&gt;Ola&lt;/b&gt;</h1>
+    <p>Zestawienie przyk┼Вadowych koszyk├│w zakupowych.</p>
+    <p>To pierwsza wersja szablonu dla Lambdy.</p>
+    <ul>
+      <li>Ola: 3 produkty</li>
+      <li>Jan: 5 produkt├│w</li>
+    </ul>
+  <p>Dodano nowe zdanie w szablonie S3 bez ponownego wdrazania funkcji.</p></main>
+</body>
+</html>
+
+
+
+PS C:\Users\manak\uwb-lab2> curl.exe -sS -i "${url}?imie=Ola" -o .\dowody\http-200.txt
+
+PS C:\Users\manak\uwb-lab2> curl.exe -sS -i "$url" -o .\dowody\http-400-brak.txt
+
+PS C:\Users\manak\uwb-lab2> curl.exe -sS -i "${url}?imie=" -o .\dowody\http-400-puste.txt
+
+PS C:\Users\manak\uwb-lab2> curl.exe -sS -i "${url}?imie=%3Cb%3EOla%3C%2Fb%3E" -o .\dowody\http-znaki-specjalne.txt
+
+PS C:\Users\manak\uwb-lab2> @'
+# LAB2 — Jedna strona, dwa sposoby udostępnienia
+
+## Środowisko i zasoby
+
+Ćwiczenie wykonano na Windows, używając Docker Desktop,
+Docker Compose i LocalStack.
+
+- Konfiguracja: ../compose.yaml
+- Bucket strony statycznej: raport-koszykow
+- Bucket szablonu: raport-szablony
+- Obiekt szablonu: s3://raport-szablony/template.html
+- Funkcja Lambda: raport-koszykow
+- Runtime: Python 3.12
+- Handler: lambda_function.handler
+
+LocalStack uruchomiono poleceniem `docker compose up -d`.
+Stan sprawdzono poleceniem `docker compose ps`.
+Port 4566 udostępniono tylko na 127.0.0.1.
+Zamontowano socket Dockera potrzebny do uruchamiania Lambdy.
+Token zapisano w lokalnym pliku .env wykluczonym przez .gitignore.
+
+## Polecenia wdrożenia
+
+Zapis poleceń wdrożenia S3, Lambdy i testów oraz ich wyników:
+[polecenia.txt](polecenia.txt).
+
+Polecenia AWS wykonywano przez `docker compose exec localstack awslocal`,
+kierując je do lokalnego emulatora.
+
+## S3 Website
+
+Adres: http://raport-koszykow.s3-website.localhost.localstack.cloud:4566/
+
+Przesłano www/index.html i www/style.css oraz ustawiono index.html
+jako dokument startowy. Polityka bucket-policy.json zezwala
+na odczyt obiektów strony.
+
+Po pierwszej publikacji zmieniono zdanie na:
+„Raport zostal zaktualizowany po publikacji w S3.”
+Ponownie przesłano index.html i sprawdzono stronę pod tym samym adresem.
+
+![Strona S3 po aktualizacji](s3-website.png)
+
+## Lambda Function URL
+
+Funkcja odczytuje parametr imie i pobiera template.html z S3
+przy każdym poprawnym żądaniu. Zastępuje {{IMIE}} wartością
+przetworzoną przez html.escape(). Paczka ZIP zawiera wyłącznie kod funkcji.
+
+Sprawdzono nagłówki „Raport dla Ola” oraz „Raport dla Jan”.
+
+Następnie do szablonu dopisano zdanie:
+„Dodano nowe zdanie w szablonie S3 bez ponownego wdrazania funkcji.”
+Podmieniono obiekt s3://raport-szablony/template.html.
+W odpowiedzi HTTP pojawiło się nowe zdanie bez ponownego wdrażania Lambdy.
+
+![Lambda dla Oli](lambda-ola.png)
+
+![Lambda dla Jana](lambda-jan.png)
+
+## Odpowiedzi HTTP i szablon
+
+| Żądanie | Wynik |
+| --- | --- |
+| ?imie=Ola | 200, Content-Type: text/html; charset=utf-8 |
+| Bez parametru | 400, komunikat z przykładem ?imie=Ola |
+| ?imie= | 400, komunikat z przykładem ?imie=Ola |
+| Imię zawierające <b>Ola</b> | 200, znaczniki zakodowane jako tekst |
+
+Dowody:
+- [HTTP 200 i HTML](http-200.txt)
+- [HTTP 400 — brak parametru](http-400-brak.txt)
+- [HTTP 400 — pusty parametr](http-400-puste.txt)
+- [Znaki specjalne](http-znaki-specjalne.txt)
+- [Szablon odczytany z S3](szablon-z-s3.txt)
+
+W obiekcie odczytanym z S3 nadal występuje:
+`<h1>Raport dla {{IMIE}}</h1>`.
+Funkcja nie nadpisuje szablonu imieniem.
+
+## Wniosek
+
+W wariancie statycznym S3 dostarcza przeglądarce zapisany plik HTML
+oraz osobny arkusz CSS. Taka strona wystarcza, gdy treść jest jednakowa
+dla wszystkich i nie wymaga przetwarzania żądania.
+
+W drugim wariancie Lambda pobiera szablon z S3, wstawia imię
+z parametru i zwraca gotowy HTML przez Function URL.
+Przechowywanie szablonu osobno pozwala zmieniać treść i wygląd strony
+bez ponownego pakowania i wdrażania kodu funkcji.
+'@ | Set-Content -Encoding utf8 .\dowody\02-s3-lambda.md
+PS C:\Users\manak\uwb-lab2> Add-Content -Encoding utf8 .\dowody\02-s3-lambda.md "`nAdres Function URL: $url"
+PS C:\Users\manak\uwb-lab2> Get-ChildItem .\dowody
+
+
+    Directory: C:\Users\manak\uwb-lab2\dowody
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        2026-11-17     16:03           3265 02-s3-lambda.md
+-a----        2026-11-17     16:02           1152 http-200.txt
+-a----        2026-11-17     16:02            349 http-400-brak.txt
+-a----        2026-11-17     16:02            349 http-400-puste.txt
+-a----        2026-11-17     16:02           1171 http-znaki-specjalne.txt
+-a----        2026-11-17     15:16              0 polecenia.txt
+-a----        2026-11-17     15:43           1772 szablon-z-s3.txt
+
+
+PS C:\Users\manak\uwb-lab2> git status --short
+
+PS C:\Users\manak\uwb-lab2> Stop-Transcript
+**********************
+Windows PowerShell transcript end
+End time: 20261117160804
+**********************

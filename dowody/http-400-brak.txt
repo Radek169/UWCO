@@ -1,0 +1,11 @@
+HTTP/1.1 400 BAD REQUEST
+Server: TwistedWeb/26.10.0
+Date: Tue, 17 Nov 2026 14:02:34 GMT
+Content-Type: text/plain; charset=utf-8
+Connection: keep-alive
+x-amzn-requestid: 1d17c3c2-ecf3-4d17-8c53-1ab0804f8f25
+x-amzn-trace-id: 5021290a-60f2-4c49-a035-f22e28d01f94
+Content-Length: 35
+x-localstack: 2026.10.7
+
+Podaj imie w adresie, np. ?imie=Ola
