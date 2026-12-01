@@ -1,0 +1,18 @@
+Status: Succeeded
+Test Event Name: Lab3AccessTest
+
+Response (account ID redacted):
+{
+  "identity": "arn:aws:sts::[ACCOUNT_ID_REDACTED]:assumed-role/Lab3-S3-Reader-Role/Lab3-S3-Access-Test",
+  "tests": [
+    {
+      "file": "studentr/input/orders.csv",
+      "result": "SUCCESS",
+      "content": "caseId,group,scenario,sku,quantity\nO01,standard,normal,SKU-A,1\nO02,standard,normal,SKU-A,3\nO03,standard,normal,SKU-B,2\nO04,standard,normal,SKU-B,3\nO05,limit,normal,SKU-A,5\nO06,limit,normal,SKU-A,6\nO07,limit,normal,SKU-B,4\nO08,limit,normal,SKU-X,1\nO09,retry,transient_once,SKU-A,1\nO10,retry,transient_once,SKU-A,4\nO11,retry,transient_once,SKU-B,1\nO12,retry,transient_once,SKU-B,2\n"
+    },
+    {
+      "file": "control/control.txt",
+      "result": "AccessDenied"
+    }
+  ]
+}
