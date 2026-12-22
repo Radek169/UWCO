@@ -1,0 +1,9 @@
+CloudWatch Logs — /aws/lambda/Lab4-Requests-StudentR
+22.12.2026, UTC
+Fragment widoczny na zrzucie ekranu (końcówka REPORT pominięta):
+
+2026-12-22T17:46:44.991Z START RequestId: 350d309b-141d-4a4a-a755-180ae4080835 Version: $LATEST
+2026-12-22T17:46:45.070Z END RequestId: 350d309b-141d-4a4a-a755-180ae4080835
+2026-12-22T17:46:45.070Z REPORT RequestId: 350d309b-141d-4a4a-a755-180ae4080835 Duration: 78.36 ms Billed Duration: 79 ms Memory Size: 128 MB
+
+Wpisy potwierdzają uruchomienie funkcji Lambda i zapis logów wykonania.

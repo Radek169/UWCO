@@ -1,0 +1,19 @@
+Lab 4 — zapis prób HTTP przez API Gateway, 22.12.2026
+Odtworzenie poleceń, kodów HTTP i treści odpowiedzi na podstawie
+wykonanych prób w AWS CloudShell. Nagłówki techniczne pominięto.
+API_URL oznacza własny Invoke URL (niepublikowany w tym pliku).
+
+1. Utworzenie zamówienia
+curl -i -X POST "$API_URL/requests" -H 'Content-Type: application/json' -d '{"requestId":"550e8400-e29b-41d4-a716-446655440001","scenario":"normal","payload":{"sku":"ABC-123","quantity":2}}'
+HTTP/2 201
+{"requestId":"550e8400-e29b-41d4-a716-446655440001","statusUrl":"/requests/550e8400-e29b-41d4-a716-446655440001"}
+
+2. Odczyt tego samego zamówienia
+curl -i "$API_URL/requests/550e8400-e29b-41d4-a716-446655440001"
+HTTP/2 200
+{"requestId":"550e8400-e29b-41d4-a716-446655440001","status":"DRAFT","apiVersion":"1.0"}
+
+3. Odczyt nieistniejącego zamówienia
+curl -i "$API_URL/requests/550e8400-e29b-41d4-a716-446655449999"
+HTTP/2 404
+{"error":"Request not found"}
