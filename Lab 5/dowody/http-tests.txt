@@ -1,0 +1,42 @@
+Lab 5 — wyniki odczytane ze screenshotów CloudShell, 25.12.2026, UTC.
+Adres Invoke URL pominięto. Nie jest to surowy eksport terminala.
+Payload we wszystkich próbach POST: {"sku":"SKU-A","quantity":2}, scenario: normal.
+
+16:49:50 POST /requests
+requestId=550e8400-e29b-41d4-a716-446655440005
+HTTP/2 503
+{"requestId":"550e8400-e29b-41d4-a716-446655440005","error":"Queue unavailable. Retry with same ID."}
+
+16:51:34 GET /requests/550e8400-e29b-41d4-a716-446655440005
+HTTP/2 200
+status=PENDING apiVersion=1.0
+
+17:12:36 POST /requests (po dodaniu polityki API, ponowienie 0005)
+HTTP/2 202
+requestId=550e8400-e29b-41d4-a716-446655440005 status=PENDING apiVersion=1.0
+
+17:17:13 POST /requests (nowe zlecenie, trigger Disabled)
+HTTP/2 202
+requestId=550e8400-e29b-41d4-a716-446655440006 status=PENDING apiVersion=1.0
+
+17:17:21 GET /requests/550e8400-e29b-41d4-a716-446655440006
+HTTP/2 200
+status=PENDING apiVersion=1.0
+
+17:24:33 GET /requests/550e8400-e29b-41d4-a716-446655440006 (trigger Enabled)
+HTTP/2 200
+status=COMPLETED decision=ACCEPTED apiVersion=1.0
+
+17:26:46 POST /requests (ponowienie 0006)
+HTTP/2 200
+requestId=550e8400-e29b-41d4-a716-446655440006 status=COMPLETED decision=ACCEPTED apiVersion=1.0
+
+Następnie bezpośrednio przez AWS CLI wysłano do Lab5-Requests-Queue-StudentR:
+{"requestId":"550e8400-e29b-41d4-a716-446655440006"}
+MessageId=6fd63a4c-645b-42d1-aeed-bdb0d06afc35
+
+17:41:08 GET /requests/550e8400-e29b-41d4-a716-446655440006
+HTTP/2 200
+status=COMPLETED decision=ACCEPTED apiVersion=1.0
+
+Weryfikacja konfiguracji: VisibilityTimeout=60.

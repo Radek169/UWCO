@@ -1,0 +1,15 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "sqs:SendMessage",
+      "Resource": "arn:aws:sqs:eu-north-1:ACCOUNT_ID:Lab5-Requests-Queue-StudentR"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "dynamodb:UpdateItem",
+      "Resource": "arn:aws:dynamodb:eu-north-1:ACCOUNT_ID:table/Lab4-Requests-StudentR"
+    }
+  ]
+}

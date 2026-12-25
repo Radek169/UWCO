@@ -1,0 +1,12 @@
+Grupa logów: /aws/lambda/Lab5-Worker-StudentR
+Data: 25.12.2026, UTC.
+Wybrane wpisy ze screenshotu CloudShell (pominięte identyfikatory strumieni i logi techniczne AWS).
+
+17:21:04.665 START requestId=550e8400-e29b-41d4-a716-446655440006
+17:21:04.717 START requestId=550e8400-e29b-41d4-a716-446655440005
+17:21:04.970 COMPLETED requestId=550e8400-e29b-41d4-a716-446655440006 decision=ACCEPTED
+17:21:05.021 COMPLETED requestId=550e8400-e29b-41d4-a716-446655440005 decision=ACCEPTED
+17:27:44.901 START requestId=550e8400-e29b-41d4-a716-446655440006
+17:27:45.101 SKIPPED_DUPLICATE requestId=550e8400-e29b-41d4-a716-446655440006 decision=ACCEPTED
+
+Wniosek: po ponownej dostawie zlecenia 0006 Worker rozpoznał zakończony rekord i pominął drugi zapis decyzji.
